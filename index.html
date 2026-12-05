@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Cuối Kỳ — Thiết Kế Mạch Điện Tử 1 (402058 - TDTU)</title>
+  <!-- KaTeX for crisp math & circuit formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand" onclick="switchTab('dashboard')" style="cursor:pointer">
+      <div class="brand-logo">402058</div>
+      <div>
+        <h1>Ôn Thi Thiết Kế Mạch Điện Tử 1</h1>
+        <p class="subtitle">TDTU • TS. Hà Duy Hưng • Lý thuyết, Công thức, 290 Trắc nghiệm, 30 Tự luận &amp; Gia sư AI</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" id="main-nav">
+      <button class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">🏠 Tổng quan</button>
+      <button class="nav-tab" data-tab="theory" onclick="switchTab('theory')">📖 Lý thuyết &amp; Công thức</button>
+      <button class="nav-tab" data-tab="mcq" onclick="switchTab('mcq')">✅ Trắc nghiệm</button>
+      <button class="nav-tab" data-tab="essay" onclick="switchTab('essay')">✍️ Tự luận</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <span id="save-status-badge" class="pill pill-ok" title="Tiến trình học được tự động lưu cả trong trình duyệt và ổ cứng">💾 Đã lưu</span>
+      <button id="btn-ai-toggle-top" class="btn btn-ai btn-sm" onclick="toggleAiDrawer()" title="Mở Gia sư AI bất cứ lúc nào">🤖 Gia sư AI</button>
+      <button id="btn-ai-settings" class="btn btn-outline btn-sm" onclick="openAiModal()" title="Cài đặt Gemini API Key">⚙️ Key AI</button>
+      <button id="btn-theme" class="btn btn-ghost btn-sm" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-view active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-text">
+            <span class="pill pill-primary">ĐH Tôn Đức Thắng • Mã HP 402058</span>
+            <h2>Trung Tâm Ôn Thi Cuối Kỳ Thiết Kế Mạch Điện Tử 1</h2>
+            <p>
+              Tổng hợp đầy đủ tài liệu lớp học: <strong>6 chương Slide bài giảng</strong>, <strong>Sổ tay công thức tra nhanh</strong>,
+              <strong>290 câu trắc nghiệm</strong> (gồm trọn Đề 120 câu kèm sơ đồ mạch gốc + 100 câu TS. Hà Duy Hưng + 70 câu Ch.1–2)
+              và <strong>30 bài tự luận trọng tâm</strong> có gợi ý &amp; lời giải chi tiết. Cấu trúc thi cuối kỳ: <strong>50% Trắc nghiệm + 50% Tự luận</strong>.
+            </p>
+          </div>
+          <div class="hero-cta">
+            <button class="btn btn-primary" onclick="startMcqExam(40, 45)">⏱️ Thi thử 40 câu (45p)</button>
+            <button class="btn btn-outline" onclick="startMcqBySource('de120', 'Đề Tổng Hợp 120 Câu (402058)')">📋 Luyện Đề 120 câu</button>
+            <button class="btn btn-ai" onclick="openAiDrawerWithPrompt('Lập cho mình lộ trình ôn thi cuối kỳ Thiết kế mạch điện tử 1 (402058) trong 3 ngày bám sát 6 chương nhé!')">🤖 Lập lộ trình với AI</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-val" id="stat-mcq-total">290</span>
+            <span class="stat-lbl">Câu trắc nghiệm</span>
+          </div>
+          <div class="stat-box stat-ok">
+            <span class="stat-val" id="stat-mcq-correct">0</span>
+            <span class="stat-lbl">TN làm đúng</span>
+          </div>
+          <div class="stat-box stat-bad">
+            <span class="stat-val" id="stat-mcq-wrong">0</span>
+            <span class="stat-lbl">TN cần ôn lại</span>
+          </div>
+          <div class="stat-box stat-purple">
+            <span class="stat-val" id="stat-essay-done">0 / 30</span>
+            <span class="stat-lbl">Tự luận đã nắm</span>
+          </div>
+          <div class="stat-box stat-star">
+            <span class="stat-val" id="stat-bookmarks">0</span>
+            <span class="stat-lbl">Câu đánh dấu</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resume Banner -->
+      <div id="resume-banner" class="resume-card hidden">
+        <div>
+          <span class="pill pill-warn">Đang làm dở</span>
+          <h3 id="resume-title" style="margin-top:6px;">Tiếp tục phiên học trước</h3>
+          <p id="resume-desc" class="muted-sm"></p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="resumeMcqSession()">▶ Tiếp tục ngay</button>
+          <button class="btn btn-ghost" onclick="discardMcqSession()">Bỏ qua</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3>📚 Lộ trình 6 Chương (Lý thuyết • Trắc nghiệm • Tự luận)</h3>
+        <span class="muted-sm">Chọn trực tiếp chế độ ôn tập cho từng chương</span>
+      </div>
+      <div class="chapter-grid" id="dashboard-chapter-grid"></div>
+
+      <div class="section-head">
+        <h3>🎯 Bộ Đề Chuẩn Lớp Học &amp; Thi Thử Bấm Giờ</h3>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card">
+          <h4>📋 Luyện theo Bộ đề gốc</h4>
+          <p>Ôn trực tiếp theo từng file tài liệu chính thức đã phát trên lớp.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="startMcqBySource('de120', 'Đề Thi Tổng Hợp 120 Câu (402058)')">Đề 120 câu (có mạch)</button>
+            <button class="btn btn-outline btn-sm" onclick="startMcqBySource('on_thi_100', '100 Câu Ôn Thi TS. Hà Duy Hưng')">100 câu TS. Hưng</button>
+            <button class="btn btn-outline btn-sm" onclick="startMcqBySource('tn_ch1', 'Trắc nghiệm Chương 1 (30 câu)')">30 câu Ch.1</button>
+            <button class="btn btn-outline btn-sm" onclick="startMcqBySource('tn_ch2', 'Trắc nghiệm Diode Ch.2 (40 câu)')">40 câu Ch.2 Diode</button>
+            <button class="btn btn-outline btn-sm" onclick="startMcqDiagramOnly()">🔌 Chỉ câu có hình mạch (69)</button>
+          </div>
+        </div>
+
+        <div class="mode-card">
+          <h4>⏱️ Thi thử Cuối kỳ (Bấm giờ)</h4>
+          <p>Trộn ngẫu nhiên câu hỏi từ cả 6 chương, ẩn đáp án đến khi nộp bài và phân tích điểm yếu theo từng chương.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="startMcqExam(30, 30)">Đề 30 câu (30p)</button>
+            <button class="btn btn-primary btn-sm" onclick="startMcqExam(40, 45)">Đề 40 câu (45p)</button>
+            <button class="btn btn-outline btn-sm" onclick="startMcqExam(60, 60)">Đề 60 câu (60p)</button>
+          </div>
+        </div>
+
+        <div class="mode-card">
+          <h4>🔁 Ôn câu sai, Đánh dấu &amp; Sao lưu</h4>
+          <p>Tự động lưu toàn bộ tiến độ làm bài, bài nháp tự luận và danh sách câu cần xem lại.</p>
+          <div class="btn-row">
+            <button class="btn btn-danger btn-sm" id="btn-review-wrong" onclick="startMcqSpecial('wrong')">Ôn câu sai (0)</button>
+            <button class="btn btn-warning btn-sm" id="btn-review-bookmarks" onclick="startMcqSpecial('bookmark')">Câu đánh dấu (0)</button>
+            <button class="btn btn-outline btn-sm" onclick="exportProgress()">💾 Xuất tiến độ</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-file').click()">📂 Nạp tiến độ</button>
+            <input type="file" id="import-file" accept=".json" class="hidden" onchange="importProgress(event)" />
+            <button class="btn btn-ghost btn-sm" onclick="resetProgress()">Xóa tiến độ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: THEORY & FORMULAS ==================== -->
+    <section id="tab-theory" class="tab-view">
+      <div class="theory-header-bar">
+        <div class="subtab-pills">
+          <button class="subtab-btn active" id="subtab-theory-notes" onclick="switchTheorySubtab('notes')">📘 Lý thuyết 6 Chương</button>
+          <button class="subtab-btn" id="subtab-theory-formulas" onclick="switchTheorySubtab('formulas')">📐 Sổ tay Công thức nhanh</button>
+        </div>
+        <div class="formula-search-wrap" id="formula-search-wrap" style="display:none">
+          <input type="text" id="formula-search-input" placeholder="Tìm công thức: gm, PIV, Zener, ACLL, CMRR, Shockley..." oninput="renderFormulaSheet()" />
+          <select id="formula-ch-filter" onchange="renderFormulaSheet()">
+            <option value="all">Tất cả 6 chương</option>
+            <option value="1">Chương 1: Tín hiệu &amp; KĐ</option>
+            <option value="2">Chương 2: Diode</option>
+            <option value="3">Chương 3: BJT</option>
+            <option value="4">Chương 4: FET / MOSFET</option>
+            <option value="5">Chương 5: Vi sai &amp; Liên tầng</option>
+            <option value="6">Chương 6: Op-Amp</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Theory Notes Panel -->
+      <div id="theory-notes-pane" class="theory-layout">
+        <aside class="theory-sidebar" id="theory-chapter-list"></aside>
+        <article class="theory-content" id="theory-content-body"></article>
+      </div>
+
+      <!-- Formula Cheat Sheet Panel -->
+      <div id="theory-formulas-pane" class="hidden">
+        <div class="formula-grid" id="formula-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MCQ QUIZ ==================== -->
+    <section id="tab-mcq" class="tab-view">
+      <!-- Launcher / Filter View when no active quiz or user clicks "Đổi bộ đề" -->
+      <div id="mcq-launcher" class="hidden">
+        <div class="hero-card">
+          <h3>Chọn bộ câu hỏi Trắc nghiệm</h3>
+          <p class="muted-sm" style="margin-bottom:14px">Luyện theo từng chương, theo bộ đề gốc, hoặc làm bài thi thử có bấm giờ.</p>
+          <div class="btn-row" style="margin-bottom:16px">
+            <button class="btn btn-primary" onclick="startMcqBySource('de120', 'Đề Thi Tổng Hợp 120 Câu (402058)')">📋 Đề 120 câu (69 hình mạch)</button>
+            <button class="btn btn-outline" onclick="startMcqBySource('on_thi_100', '100 Câu Ôn Thi TS. Hà Duy Hưng')">📘 100 câu TS. Hà Duy Hưng</button>
+            <button class="btn btn-outline" onclick="startMcqBySource('all', 'Toàn bộ Ngân hàng 290 câu')">🔥 Toàn bộ 290 câu</button>
+            <button class="btn btn-outline" onclick="startMcqDiagramOnly()">🔌 Chỉ 69 câu có hình mạch</button>
+            <button class="btn btn-primary" onclick="startMcqExam(40, 45)">⏱️ Thi thử 40 câu (45p)</button>
+          </div>
+          <div class="chapter-mini-grid" id="mcq-chapter-picker"></div>
+        </div>
+      </div>
+
+      <!-- Active Quiz View -->
+      <div id="mcq-workspace">
+        <div class="quiz-header">
+          <div class="quiz-meta">
+            <span class="pill pill-primary" id="quiz-mode-badge">Luyện tập</span>
+            <h3 id="quiz-title">Đề Thi Tổng Hợp 120 Câu</h3>
+          </div>
+          <div class="quiz-controls">
+            <span id="quiz-timer" class="timer hidden">45:00</span>
+            <span id="quiz-counter" class="counter">1 / 120</span>
+            <button class="btn btn-outline btn-sm" onclick="showMcqLauncher()">📂 Đổi bộ đề</button>
+            <button id="btn-submit-exam" class="btn btn-primary btn-sm hidden" onclick="submitMcqExam()">Nộp bài</button>
+          </div>
+        </div>
+
+        <div class="progress-bar"><div id="quiz-progress-fill"></div></div>
+
+        <div class="quiz-layout">
+          <div class="question-card">
+            <div class="q-top">
+              <div class="q-badges">
+                <span class="q-id-tag" id="q-id-tag">D001</span>
+                <span class="pill pill-soft" id="q-ch-tag">Ch.6</span>
+                <span class="pill pill-soft" id="q-src-tag">Đề 120 câu</span>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-ghost btn-sm" id="btn-bookmark" onclick="toggleMcqBookmark()">☆ Đánh dấu</button>
+                <button class="btn btn-ai btn-sm" onclick="askAiAboutCurrentMcq()">🤖 Hỏi Gia sư AI</button>
+              </div>
+            </div>
+
+            <div class="q-text" id="q-text"></div>
+
+            <div class="q-diagram hidden" id="q-diagram-wrap">
+              <img id="q-diagram-img" alt="Sơ đồ mạch câu hỏi" onclick="openLightbox(this.src)" title="Bấm để phóng to sơ đồ mạch" />
+              <span class="img-zoom-hint">🔍 Bấm vào hình để phóng to</span>
+            </div>
+
+            <div class="options-list" id="options-list"></div>
+
+            <div class="explanation hidden" id="explanation-box">
+              <div class="exp-title">💡 Giải thích chi tiết</div>
+              <div id="explanation-text"></div>
+            </div>
+
+            <div class="q-nav">
+              <button class="btn btn-outline" id="btn-prev" onclick="prevMcq()">← Câu trước</button>
+              <span class="shortcut-hint">Phím tắt: <code>A</code> <code>B</code> <code>C</code> <code>D</code> • <code>←</code> <code>→</code> • <code>F</code> đánh dấu</span>
+              <button class="btn btn-primary" id="btn-next" onclick="nextMcq()">Câu tiếp →</button>
+            </div>
+          </div>
+
+          <!-- Question Palette -->
+          <aside class="palette-card">
+            <div class="palette-header">
+              <h4>Bảng câu hỏi</h4>
+              <span id="palette-answered" class="muted-sm">0/120</span>
+            </div>
+            <div class="palette-grid" id="palette-grid"></div>
+            <div class="palette-legend">
+              <span><i class="dot dot-ok"></i>Đúng</span>
+              <span><i class="dot dot-bad"></i>Sai</span>
+              <span><i class="dot dot-ans"></i>Đã chọn</span>
+              <span><i class="dot dot-bm"></i>Đánh dấu</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Exam Result View -->
+      <div id="mcq-result" class="hidden">
+        <div class="result-card">
+          <div class="result-score" id="res-score">0 / 40</div>
+          <h2 id="res-title">Kết quả bài thi thử</h2>
+          <p id="res-summary" class="muted-sm"></p>
+          <div class="result-breakdown" id="res-chapter-breakdown"></div>
+          <div class="btn-row" style="justify-content:center; margin-top:20px">
+            <button class="btn btn-primary" onclick="reviewExamAnswers()">🔍 Xem lại đáp án &amp; lời giải</button>
+            <button class="btn btn-ai" onclick="askAiAnalyzeWeakChapters()">🤖 Nhờ AI phân tích điểm yếu</button>
+            <button class="btn btn-outline" onclick="showMcqLauncher()">📂 Chọn bộ đề khác</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ESSAY PRACTICE ==================== -->
+    <section id="tab-essay" class="tab-view">
+      <div class="essay-toolbar">
+        <div class="essay-filters">
+          <select id="essay-ch-filter" onchange="renderEssayList()">
+            <option value="all">Tất cả 6 chương (30 bài)</option>
+            <option value="1">Chương 1: Tín hiệu &amp; KĐ</option>
+            <option value="2">Chương 2: Diode &amp; Zener</option>
+            <option value="3">Chương 3: BJT &amp; Load Line</option>
+            <option value="4">Chương 4: JFET &amp; MOSFET</option>
+            <option value="5">Chương 5: Vi sai &amp; Liên tầng</option>
+            <option value="6">Chương 6: Op-Amp</option>
+          </select>
+          <select id="essay-level-filter" onchange="renderEssayList()">
+            <option value="all">Mọi mức độ</option>
+            <option value="Cơ bản">Cơ bản</option>
+            <option value="Trung bình">Trung bình</option>
+            <option value="Nâng cao">Nâng cao (9–10đ)</option>
+          </select>
+          <select id="essay-status-filter" onchange="renderEssayList()">
+            <option value="all">Mọi trạng thái</option>
+            <option value="todo">Chưa làm</option>
+            <option value="review">Cần ôn lại</option>
+            <option value="done">Đã nắm vững</option>
+          </select>
+        </div>
+        <div class="essay-stats-pill" id="essay-filter-count">Hiển thị 30 bài</div>
+      </div>
+
+      <div class="essay-layout">
+        <aside class="essay-sidebar" id="essay-list"></aside>
+        <article class="essay-workspace" id="essay-detail"></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING AI TUTOR DRAWER ==================== -->
+  <button class="ai-fab" id="ai-fab" onclick="toggleAiDrawer()" title="Mở Gia sư AI Thiết kế mạch điện tử 1">
+    <span class="ai-fab-icon">🤖</span>
+    <span class="ai-fab-label">Gia sư AI</span>
+  </button>
+
+  <aside class="ai-drawer hidden" id="ai-drawer">
+    <div class="ai-drawer-head">
+      <div>
+        <div class="ai-drawer-title">🤖 Gia Sư AI — TK MĐT 1 (402058)</div>
+        <div class="ai-context-pill" id="ai-context-pill">Ngữ cảnh: Hỏi tự do toàn môn</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost btn-xs" onclick="clearCurrentAiChat()" title="Làm mới đoạn chat">🗑️</button>
+        <button class="btn btn-ghost btn-xs" onclick="openAiModal()" title="Cài đặt API Key">⚙️</button>
+        <button class="btn btn-ghost btn-xs" onclick="toggleAiDrawer()" title="Đóng">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-quick-chips" id="ai-quick-chips">
+      <button class="chip" onclick="sendQuickAi('Giải thích ngắn gọn cách phân biệt 3 cấu hình BJT (CE, CB, CC) và mẹo nhớ nhanh khi đi thi.')">So sánh CE/CB/CC</button>
+      <button class="chip" onclick="sendQuickAi('Hướng dẫn quy trình 4 bước giải nhanh bài tự luận mạch khuếch đại liên tầng NMOS + BJT.')">Mẹo giải Liên tầng</button>
+      <button class="chip" onclick="sendQuickAi('Cách kiểm tra nhanh vùng hoạt động Cutoff / Triode / Saturation của NMOS và PMOS?')">Vùng MOSFET</button>
+      <button class="chip" onclick="sendQuickAi('Tổng hợp 7 mạch Op-Amp lý tưởng hay ra thi cuối kỳ và cách tránh bẫy.')">7 mạch Op-Amp</button>
+    </div>
+
+    <div class="ai-chat-log" id="ai-chat-log"></div>
+
+    <!-- Attached image preview -->
+    <div id="ai-img-preview-bar" class="ai-img-preview hidden">
+      <img id="ai-img-thumb" alt="Ảnh đính kèm" />
+      <span id="ai-img-name">Ảnh đề bài đã đính kèm</span>
+      <button class="btn btn-ghost btn-xs" onclick="clearAiAttachedImage()">✕</button>
+    </div>
+
+    <form class="ai-input-bar" onsubmit="handleAiSubmit(event)">
+      <label class="ai-attach-btn" title="Đính kèm ảnh chụp đề bài / sơ đồ mạch (hoặc dán Ctrl+V)">
+        📷
+        <input type="file" id="ai-img-input" accept="image/*" class="hidden" onchange="handleAiImageFile(event)" />
+      </label>
+      <input type="text" id="ai-user-input" placeholder="Hỏi bất cứ gì (hỗ trợ dán ảnh Ctrl+V)..." autocomplete="off" />
+      <button type="submit" id="btn-ai-send" class="btn btn-ai btn-sm">Gửi</button>
+    </form>
+  </aside>
+
+  <!-- ==================== AI SETTINGS MODAL ==================== -->
+  <div id="ai-modal" class="modal hidden" onclick="if(event.target===this) closeAiModal()">
+    <div class="modal-card">
+      <h3>⚙️ Cài đặt Gia sư AI (Google Gemini)</h3>
+      <p class="muted-sm">
+        Nhập <strong>Gemini API Key</strong> để hỏi đáp trực tiếp, giải thích từng bước, chấm bài tự luận và phân tích ảnh chụp sơ đồ mạch.
+        Key chỉ lưu cục bộ trong trình duyệt của bạn (<code>localStorage</code>).
+        Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+      </p>
+      <label class="form-label" for="ai-api-key">Gemini API Key</label>
+      <input id="ai-api-key" class="form-input" type="password" placeholder="AIza..." />
+
+      <label class="form-label" for="ai-model-select">Chọn Model Gemini</label>
+      <select id="ai-model-select" class="form-input">
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Mới nhất, nhanh &amp; giải mạch chính xác — Khuyên dùng)</option>
+        <option value="gemini-3-pro-preview">gemini-3-pro-preview (Suy luận tự luận &amp; mạch phức tạp sâu nhất)</option>
+        <option value="gemini-3-flash-preview">gemini-3-flash-preview (Nhẹ, tốc độ cao)</option>
+      </select>
+
+      <p class="muted-sm" style="margin-top:10px">
+        💡 <em>Mẹo: Nếu chưa có API Key, Gia sư AI vẫn hỗ trợ chế độ <strong>Tra cứu Offline thông minh</strong> trong toàn bộ Lý thuyết &amp; Công thức 6 chương!</em>
+      </p>
+
+      <div class="btn-row" style="justify-content:flex-end; margin-top:16px">
+        <button class="btn btn-ghost" onclick="clearAiKey()">Xóa Key</button>
+        <button class="btn btn-outline" onclick="closeAiModal()">Đóng</button>
+        <button class="btn btn-primary" onclick="saveAiSettings()">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IMAGE ZOOM LIGHTBOX ==================== -->
+  <div id="lightbox-modal" class="modal hidden" onclick="closeLightbox()">
+    <div class="lightbox-inner" onclick="event.stopPropagation()">
+      <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+      <img id="lightbox-img" alt="Phóng to sơ đồ mạch" />
+    </div>
+  </div>
+
+  <!-- Data & App Scripts (classic scripts for 100% file:// and http:// compatibility) -->
+  <script src="data-theory.js"></script>
+  <script src="data-mcq-de120.js"></script>
+  <script src="data-mcq-bank.js"></script>
+  <script src="data-essays.js"></script>
+  <script src="ai-tutor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
